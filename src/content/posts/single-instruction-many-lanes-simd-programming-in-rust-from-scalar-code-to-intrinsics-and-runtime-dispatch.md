@@ -93,9 +93,9 @@ A **scalar** value occupies one register lane. A **vector value** occupies sever
 lanes = register_bits / element_bits
 ```
 
-A 128-bit [NEON](/attachments/single-instruction-many-lanes-simd-programming-in-rust-from-scalar-code-to-intrinsics-and-runtime-dispatch/notes/NEON.md) register with 32-bit floats gives `128 / 32 = 4` lanes (`f32x4`); with 8-bit integers it gives 16 lanes (`u8x16`). A 256-bit [AVX](/attachments/single-instruction-many-lanes-simd-programming-in-rust-from-scalar-code-to-intrinsics-and-runtime-dispatch/notes/AVX.md) register with 32-bit floats gives 8 lanes (`f32x8`); a 512-bit AVX-512 register gives 16 lanes (`f32x16`). Hennessy and Patterson (2019) give the architectural background for SIMD organisations and register files.
+A 128-bit [NEON](/notes/single-instruction-many-lanes-simd-programming-in-rust-from-scalar-code-to-intrinsics-and-runtime-dispatch/notes/neon) register with 32-bit floats gives `128 / 32 = 4` lanes (`f32x4`); with 8-bit integers it gives 16 lanes (`u8x16`). A 256-bit [AVX](/notes/single-instruction-many-lanes-simd-programming-in-rust-from-scalar-code-to-intrinsics-and-runtime-dispatch/notes/avx) register with 32-bit floats gives 8 lanes (`f32x8`); a 512-bit AVX-512 register gives 16 lanes (`f32x16`). Hennessy and Patterson (2019) give the architectural background for SIMD organisations and register files.
 
-Two consequences follow immediately. [First, the same source type denotes different hardware widths on different machines: f32x8 is exactly one AVX register on a machine with AVX, but two NEON registers on AArch64](/attachments/single-instruction-many-lanes-simd-programming-in-rust-from-scalar-code-to-intrinsics-and-runtime-dispatch/why/Why%20f32x8%20needs%20two%20registers%20on%20NEON.md).
+Two consequences follow immediately. [First, the same source type denotes different hardware widths on different machines: f32x8 is exactly one AVX register on a machine with AVX, but two NEON registers on AArch64](/notes/single-instruction-many-lanes-simd-programming-in-rust-from-scalar-code-to-intrinsics-and-runtime-dispatch/why/why-f32x8-needs-two-registers-on-neon).
 
 Portable types guarantee the *semantics* (eight lanes), not the register count. Second, narrower elements pack more lanes: any claim that a kernel "got 8× faster from SIMD" must state the element width, <u>because 8-bit and 64-bit elements differ by a factor of eight in lanes per register.</u>
 
@@ -133,7 +133,7 @@ IEEE 754 floating-point addition rounds after each operation (IEEE, 2019; Goldbe
 | L1 | `std::simd` portable types (`f32x8`, …), nightly | Safe | Source-portable; width varies by target | Lane-level | E2–E5 |
 | L2 | `std::arch` intrinsics (NEON, SSE/AVX) | `unsafe` functions | One architecture family | Instruction-level | E6–E7 |
 | L2.5 | Crates such as `wide` | Mostly safe wrappers over L2 | Source-portable | Lane-level, stable toolchain | Discussed in E2 |
-| — | Dispatch and systems concerns (alignment, bandwidth, [SVE](/attachments/single-instruction-many-lanes-simd-programming-in-rust-from-scalar-code-to-intrinsics-and-runtime-dispatch/notes/SVE.md)/AVX-512) | Mixed | — | — | E8–E9 |
+| — | Dispatch and systems concerns (alignment, bandwidth, [SVE](/notes/single-instruction-many-lanes-simd-programming-in-rust-from-scalar-code-to-intrinsics-and-runtime-dispatch/notes/sve)/AVX-512) | Mixed | — | — | E8–E9 |
 
 ### 3.2 Entry template
 
@@ -198,7 +198,7 @@ etc.) tells the compiler the binary will run only on a CPU with those features, 
 | Alias | `Simd<T, N>` | Bytes | Natural register |
 | -------- | --------------- | ----- | -------------------------------------------------------------------------------------------------------- |
 | `f32x4` | `Simd<f32, 4>` | 16 | NEON / SSE (128-bit) |
-| `f32x8` | `Simd<f32, 8>` | 32 | AVX (256-bit); [two NEON registers on AArch64](/attachments/single-instruction-many-lanes-simd-programming-in-rust-from-scalar-code-to-intrinsics-and-runtime-dispatch/why/Why%20f32x8%20needs%20two%20registers%20on%20NEON.md) |
+| `f32x8` | `Simd<f32, 8>` | 32 | AVX (256-bit); [two NEON registers on AArch64](/notes/single-instruction-many-lanes-simd-programming-in-rust-from-scalar-code-to-intrinsics-and-runtime-dispatch/why/why-f32x8-needs-two-registers-on-neon) |
 | `f64x4` | `Simd<f64, 4>` | 32 | AVX (256-bit) |
 | `i16x8` | `Simd<i16, 8>` | 16 | NEON / SSE |
 | `i32x16` | `Simd<i32, 16>` | 64 | AVX-512 (512-bit); multiple registers elsewhere |
@@ -220,7 +220,7 @@ let from_slice = f32x8::from_slice(&data[0..8]); // panics if fewer than 8 remai
 let back: [f32; 8] = from_array.to_array(); // escape hatch to ordinary arrays
 ```
 
-[Operators + - \* / (and integer %, bitwise ops) act lane-wise on Simd values exactly as on scalars](/attachments/single-instruction-many-lanes-simd-programming-in-rust-from-scalar-code-to-intrinsics-and-runtime-dispatch/why/How%20operators%20%2B%20-%20%28and%20integer%20%25,%20bitwise%20ops%29%20act%20lane-wise%20on%20Simd%20values%20exactly%20as%20on%20scalars.md).
+[Operators + - \* / (and integer %, bitwise ops) act lane-wise on Simd values exactly as on scalars](/notes/single-instruction-many-lanes-simd-programming-in-rust-from-scalar-code-to-intrinsics-and-runtime-dispatch/why/how-operators-and-integer-bitwise-ops-act-lane-wise-on-simd-values-exactly-as-on-scalars).
 
 `splat` is the broadcast operation: one scalar becomes all lanes. The prelude import matters: reduction and comparison methods live on traits (`SimdFloat`, `SimdPartialOrd`, `StdFloat` for `sqrt`/`mul_add`).
 
@@ -228,7 +228,7 @@ let back: [f32; 8] = from_array.to_array(); // escape hatch to ordinary arrays
 
 **Cost model.** The type system guarantees lane semantics; LLVM lowers each operation to one or more hardware vector instructions. A type wider than the hardware register (for example `f32x8` on NEON) is lowered to multiple instructions, correct, sometimes still faster than scalar, but not the one-instruction ideal.
 
-> Choosing the lane count to match the deployment target's register width (`f32x4` for NEON/[SSE](/attachments/single-instruction-many-lanes-simd-programming-in-rust-from-scalar-code-to-intrinsics-and-runtime-dispatch/notes/SSE.md) baselines, `f32x8` for AVX2) is a tuning decision, not a correctness one.
+> Choosing the lane count to match the deployment target's register width (`f32x4` for NEON/[SSE](/notes/single-instruction-many-lanes-simd-programming-in-rust-from-scalar-code-to-intrinsics-and-runtime-dispatch/notes/sse) baselines, `f32x8` for AVX2) is a tuning decision, not a correctness one.
 
 Because the API is unstable, adopting `std::simd` implies tracking nightly renaming; production code that needs a stable toolchain commonly uses a crate such as `wide`, which provides stable portable types over architecture intrinsics. That crate path is named here as the standard alternative; it was not compiled for this paper and therefore carries no verified claims.
 

@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { existsSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const notes = await getCollection('notes');
+const postIds = new Set(posts.map((p) => p.id));
+
+const noteGroups = new Map();
+for (const n of notes) {
+  const parts = n.id.split('/');
+  const group = parts[0];
+  const rest = parts.slice(1).join('/');
+  if (!noteGroups.has(group)) noteGroups.set(group, []);
+  noteGroups.get(group).push({ id: n.id, rest: rest, title: n.data.title });
+}
+for (const items of noteGroups.values()) items.sort((a, b) => a.rest.localeCompare(b.rest));
+
+function walk(dir, rel, out) {
+  if (!existsSync(dir)) return out;
+  for (const name of readdirSync(dir).sort()) {
+    const full = join(dir, name);
+    const r = rel ? rel + '/' + name : name;
+    if (statSync(full).isDirectory()) walk(full, r, out);
+    else out.push(r);
+  }
+  return out;
+}
+const attachmentFiles = walk('public/attachments', '', []);
+const attGroups = new Map();
+for (const f of attachmentFiles) {
+  const parts = f.split('/');
+  const group = parts[0];
+  const rest = parts.slice(1).join('/');
+  if (!attGroups.has(group)) attGroups.set(group, []);
+  attGroups.get(group).push(rest);
+}
+const enc = (p) => p.split('/').map((s) => encodeURIComponent(s)).join('/');
+---
+<BaseLayout title="Site map" description="Every post, reference page and attachment on this site.">
+  <h1>Site map</h1>
+  <p class="meta">
+    Posts are listed on the home page. Reference pages are hidden — they are only
+    reached by clicking a link inside a post (or from here). Attachments are raw files.
+  </p>
+
+  <h2>Posts</h2>
+  <ul class="post-list">
+    {posts.map((p) => (
+      <li>
+        <time>{p.data.pubDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</time>
+        <h2><a href={'/posts/' + p.id}>{p.data.title}</a></h2>
+      </li>
+    ))}
+  </ul>
+
+  {[...noteGroups.entries()].map(([slug, items]) => (
+    <section>
+      <h2>
+        {postIds.has(slug) ? <a href={'/posts/' + slug}>{slug}</a> : slug}
+        <span class="meta"> — reference pages</span>
+      </h2>
+      <ul>
+        {items.map((n) => (
+          <li>
+            <a href={'/notes/' + n.id}>{n.rest}</a> — {n.title}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <h2>Attachments</h2>
+  {[...attGroups.entries()].map(([slug, files]) => (
+    <section>
+      <h3>{slug}</h3>
+      <ul>
+        {files.map((f) => (
+          <li><a href={'/attachments/' + slug + '/' + enc(f)}>{f}</a></li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</BaseLayout>
