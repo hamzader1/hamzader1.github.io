@@ -7,6 +7,7 @@ author: "Hamza"
 ---
 
 
+
 # Single Instruction, Many Lanes: SIMD Programming in Rust from Scalar Code to Intrinsics and Runtime Dispatch
 
 **Abstract.** Programmers encountering Single Instruction, Multiple Data (SIMD) computation in Rust face three different interfaces that share one hardware mechanism: compiler autovectorization of ordinary scalar loops, the portable vector types of `std::simd` (for example `f32x8`), and architecture-specific intrinsics exposed through `std::arch`. Confusing these layers produces code that is either unnecessarily unsafe or unexpectedly scalar. This paper explains the stack from first principles for a reader who has never written vector code. It defines lanes, vector registers, masks, and horizontal reductions; shows how to load, compute, blend, reduce, and handle a scalar remainder; and separates compile-time feature flags from runtime CPU detection. Every Rust example that targets the host was compiled and executed on an Apple M1 Pro (aarch64, NEON baseline) with Rust 1.100.0 stable and 1.100.0-nightly (2026-09-12); the x86-64 example was cross-checked for compilation only. The principal conclusion is that SIMD in Rust is best understood as a contract stack: scalar code gives LLVM permission to vectorize, portable types require it, and intrinsics name exact instructions under unsafe, `target_feature`-gated contracts — and each step trades portability and floating-point reproducibility for control.
