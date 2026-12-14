@@ -19,3 +19,6 @@ npm-debug.log*
 # editor
 .vscode/
 .idea/
+
+# local GUI app (not part of site)
+/blog-manager/
