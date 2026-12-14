@@ -7,7 +7,6 @@ draft: false
 author: "Hamza"
 ---
 
-# How operators + - * / (and integer %, bitwise ops) act lane-wise on Simd values exactly as on scalars
 
 lane-wise means: lane by lane, each lane separately.
 

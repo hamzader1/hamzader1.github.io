@@ -7,7 +7,6 @@ draft: true
 author: "Hamza"
 ---
 
-# SIMD
 
 **Single instruction, multiple data** (**SIMD**) is a type of [parallel computing](https://en.wikipedia.org/wiki/Parallel_computing "Parallel computing").
 

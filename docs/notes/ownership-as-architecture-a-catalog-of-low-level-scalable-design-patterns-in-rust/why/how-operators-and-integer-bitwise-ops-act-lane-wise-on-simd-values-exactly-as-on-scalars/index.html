@@ -17,8 +17,7 @@
       if (el) el.textContent = t === 'dark' ? 'light mode' : 'dark mode';
     }
     updateToggleLabel();
-  </script><main><article><header><h1>How operators + - * / (and integer %, bitwise ops) act lane-wise on Simd values exactly as on scalars</h1><div class="meta">December 14, 2026</div></header><section class="body"><h1 id="how-operators------and-integer--bitwise-ops-act-lane-wise-on-simd-values-exactly-as-on-scalars">How operators + - * / (and integer %, bitwise ops) act lane-wise on Simd values exactly as on scalars</h1>
-<p>lane-wise means: lane by lane, each lane separately.</p>
+  </script><main><article><header><h1>How operators + - * / (and integer %, bitwise ops) act lane-wise on Simd values exactly as on scalars</h1><div class="meta">December 14, 2026</div></header><section class="body"><p>lane-wise means: lane by lane, each lane separately.</p>
 <pre class="astro-code astro-code-themes matklad-light github-dark" style="background-color:#f5f5f5;--shiki-dark-bg:#24292e;color:rgba(0,0,0,0.9);--shiki-dark:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="plaintext"><code><span class="line"><span>a = [1, 2, 3, 4 ]</span></span>
 <span class="line"><span>b = [10, 20, 30, 40]</span></span>
 <span class="line"><span>a * b (lane-wise) =</span></span>

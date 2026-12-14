@@ -7,7 +7,6 @@ draft: true
 author: "Hamza"
 ---
 
-# Why f32x8 needs two registers on NEON
 
 `f32x8` is **8 floats × 32 bits = 256 bits of data**, always. But the hardware shelf sizes differ:
 
