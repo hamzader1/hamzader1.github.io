@@ -220,7 +220,7 @@ let from_slice = f32x8::from_slice(&data[0..8]); // panics if fewer than 8 remai
 let back: [f32; 8] = from_array.to_array(); // escape hatch to ordinary arrays
 ```
 
-[Operators + - \* / (and integer %, bitwise ops) act lane-wise on Simd values exactly as on scalars](why/How%20operators%20%2B%20-%20(and%20integer%20%25%2C%20bitwise%20ops)%20act%20lane-wise%20on%20Simd%20values%20exactly%20as%20on%20scalars.md).
+[Operators + - \* / (and integer %, bitwise ops) act lane-wise on Simd values exactly as on scalars](/attachments/single-instruction-many-lanes-simd-programming-in-rust-from-scalar-code-to-intrinsics-and-runtime-dispatch/why/How%20operators%20%2B%20-%20%28and%20integer%20%25%2C%20bitwise%20ops%29%20act%20lane-wise%20on%20Simd%20values%20exactly%20as%20on%20scalars.md).
 
 `splat` is the broadcast operation: one scalar becomes all lanes. The prelude import matters: reduction and comparison methods live on traits (`SimdFloat`, `SimdPartialOrd`, `StdFloat` for `sqrt`/`mul_add`).
 
