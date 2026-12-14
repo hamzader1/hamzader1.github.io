@@ -2,8 +2,8 @@
 title: "How operators + - * / (and integer %, bitwise ops) act lane-wise on Simd values exactly as on scalars"
 description: ""
 pubDate: 2026-12-14
-tags: []
-draft: false
+tags: [rust, systems]
+draft: true
 author: "Hamza"
 ---
 

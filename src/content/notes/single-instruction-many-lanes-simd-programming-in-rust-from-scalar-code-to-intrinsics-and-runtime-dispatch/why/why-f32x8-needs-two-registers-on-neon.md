@@ -2,8 +2,8 @@
 title: "Why f32x8 needs two registers on NEON"
 description: ""
 pubDate: 2026-12-14
-tags: []
-draft: false
+tags: [rust, systems]
+draft: true
 author: "Hamza"
 ---
 
